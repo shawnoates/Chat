@@ -36,6 +36,7 @@ struct UIList<MessageContent: View, InputView: View>: UIViewRepresentable {
     let avatarSize: CGFloat
     let showMessageMenuOnLongPress: Bool
     let tapAvatarClosure: ChatView.TapAvatarClosure?
+    let doubleTapMessageClosure: ((Message) -> Void)?
     let paginationHandler: PaginationHandler?
     let messageStyler: (String) -> AttributedString
     let shouldShowLinkPreview: (URL) -> Bool
@@ -426,7 +427,8 @@ struct UIList<MessageContent: View, InputView: View>: UIViewRepresentable {
             mainHeaderBuilder: mainHeaderBuilder,
             headerBuilder: headerBuilder, type: type, showDateHeaders: showDateHeaders,
             avatarSize: avatarSize, showMessageMenuOnLongPress: showMessageMenuOnLongPress,
-            tapAvatarClosure: tapAvatarClosure, paginationHandler: paginationHandler,
+            tapAvatarClosure: tapAvatarClosure, doubleTapMessageClosure: doubleTapMessageClosure,
+            paginationHandler: paginationHandler,
             messageStyler: messageStyler, shouldShowLinkPreview: shouldShowLinkPreview,
             showMessageTimeView: showMessageTimeView, showSenderName: showSenderName,
             messageLinkPreviewLimit: messageLinkPreviewLimit, messageFont: messageFont,
@@ -453,6 +455,7 @@ struct UIList<MessageContent: View, InputView: View>: UIViewRepresentable {
         let avatarSize: CGFloat
         let showMessageMenuOnLongPress: Bool
         let tapAvatarClosure: ChatView.TapAvatarClosure?
+        let doubleTapMessageClosure: ((Message) -> Void)?
         let paginationHandler: PaginationHandler?
         let messageStyler: (String) -> AttributedString
         let shouldShowLinkPreview: (URL) -> Bool
@@ -481,7 +484,8 @@ struct UIList<MessageContent: View, InputView: View>: UIViewRepresentable {
             mainHeaderBuilder: (() -> AnyView)?,
             headerBuilder: ((Date) -> AnyView)?, type: ChatType, showDateHeaders: Bool,
             avatarSize: CGFloat, showMessageMenuOnLongPress: Bool,
-            tapAvatarClosure: ChatView.TapAvatarClosure?, paginationHandler: PaginationHandler?,
+            tapAvatarClosure: ChatView.TapAvatarClosure?, doubleTapMessageClosure: ((Message) -> Void)?,
+            paginationHandler: PaginationHandler?,
             messageStyler: @escaping (String) -> AttributedString,
             shouldShowLinkPreview: @escaping (URL) -> Bool, showMessageTimeView: Bool,
             showSenderName: Bool, messageLinkPreviewLimit: Int, messageFont: UIFont, sections: [MessagesSection],
@@ -501,6 +505,7 @@ struct UIList<MessageContent: View, InputView: View>: UIViewRepresentable {
             self.avatarSize = avatarSize
             self.showMessageMenuOnLongPress = showMessageMenuOnLongPress
             self.tapAvatarClosure = tapAvatarClosure
+            self.doubleTapMessageClosure = doubleTapMessageClosure
             self.paginationHandler = paginationHandler
             self.messageStyler = messageStyler
             self.shouldShowLinkPreview = shouldShowLinkPreview
@@ -646,6 +651,13 @@ struct UIList<MessageContent: View, InputView: View>: UIViewRepresentable {
                 .transition(.scale)
                 .background(MessageMenuPreferenceViewSetter(id: row.id))
                 .rotationEffect(Angle(degrees: (type == .conversation ? 180 : 0)))
+                .applyIf(doubleTapMessageClosure != nil) {
+                    $0.simultaneousGesture(
+                        TapGesture(count: 2).onEnded {
+                            self.doubleTapMessageClosure?(row.message)
+                        }
+                    )
+                }
                 .applyIf(showMessageMenuOnLongPress) {
                     $0.simultaneousGesture(
                         TapGesture().onEnded { } // add empty tap to prevent iOS17 scroll breaking bug (drag on cells stops working)

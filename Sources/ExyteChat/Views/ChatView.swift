@@ -126,6 +126,7 @@ public struct ChatView<MessageContent: View, InputViewContent: View, MenuAction:
     var messageMenuAnimationDuration: Double = 0.3
     var showNetworkConnectionProblem: Bool = false
     var tapAvatarClosure: TapAvatarClosure?
+    var doubleTapMessageClosure: ((Message) -> Void)?
     var mediaPickerSelectionParameters: MediaPickerSelectionParameters?
     var mediaPickerParameters: MediaPickerParameters?
     var orientationHandler: MediaPickerOrientationHandler = {_ in}
@@ -351,6 +352,7 @@ public struct ChatView<MessageContent: View, InputViewContent: View, MenuAction:
             avatarSize: avatarSize,
             showMessageMenuOnLongPress: showMessageMenuOnLongPress,
             tapAvatarClosure: tapAvatarClosure,
+            doubleTapMessageClosure: doubleTapMessageClosure,
             paginationHandler: paginationHandler,
             messageStyler: messageStyler,
             shouldShowLinkPreview: shouldShowLinkPreview,
@@ -692,6 +694,13 @@ public extension ChatView {
     func tapAvatarClosure(_ closure: @escaping TapAvatarClosure) -> ChatView {
         var view = self
         view.tapAvatarClosure = closure
+        return view
+    }
+
+    /// Called when a message row is double-tapped, e.g. to apply a quick reaction
+    func onMessageDoubleTap(_ closure: @escaping (Message) -> Void) -> ChatView {
+        var view = self
+        view.doubleTapMessageClosure = closure
         return view
     }
     
