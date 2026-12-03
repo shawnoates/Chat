@@ -111,7 +111,7 @@ struct ReactionBubble: View {
     var fillColor: Color {
         switch reaction.status {
         case .sending, .sent, .read:
-            return reaction.user.isCurrentUser ? theme.colors.messageMyBG : theme.colors.messageFriendBG
+            return theme.colors.mainBG
         case .error:
             return .red
         }
@@ -130,7 +130,7 @@ struct ReactionBubble: View {
         Text(reaction.emoji ?? "?")
             .font(font)
             .opacity(opacity)
-            .foregroundStyle(theme.colors.messageText(reaction.user.type))
+            .foregroundStyle(theme.colors.messageText(.other))
             .padding(6)
             .background(
                 ZStack {
@@ -149,8 +149,8 @@ struct ReactionBubble: View {
                     // Otherwise just stroke the circle normally
                     } else {
                         Circle()
-                            .stroke(style: .init(lineWidth: 2))
-                            .fill(theme.colors.mainBG)
+                            .stroke(style: .init(lineWidth: 1))
+                            .fill(theme.colors.messageFriendBG)
                     }
                 }
             )
